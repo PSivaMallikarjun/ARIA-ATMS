@@ -26,11 +26,15 @@ def main():
     if not cap.isOpened():raise SystemExit("Unable to open authorized video source")
     vehicle_classes=set(cfg["vehicle_class_ids"]);tracks={};next_id=0;last_sent={};fps=cap.get(cv2.CAP_PROP_FPS);frame_index=0
     min_dist=float(cfg.get("max_tracking_distance_px",75));frames=pathlib.Path(os.getenv("ARIA_FRAMES",str(pathlib.Path(__file__).resolve().parents[1]/"frames")));frames.mkdir(parents=True,exist_ok=True)
+    last_heartbeat=0
     save_frame=cfg.get("allow_local_preview",False) is True
     try:
       while True:
         ok,frame=cap.read()
         if not ok:break
+        if time.monotonic()-last_heartbeat>5:
+            try:post(args.engine,token,"/api/camera-heartbeat",{"cameraId":camera["id"]});last_heartbeat=time.monotonic()
+            except Exception as ex:print("Camera heartbeat failed:",type(ex).__name__)
         frame_index+=1;ts=(frame_index/fps if cfg.get("recorded_file") and fps>0 else time.monotonic())
         height,width=frame.shape[:2]
         if [width,height]!=cfg["calibration_resolution"]:raise ValueError("Video resolution differs from calibrated resolution")

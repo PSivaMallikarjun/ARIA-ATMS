@@ -120,3 +120,56 @@ CI configuration is provided under .github/workflows. Tests cover speed conversi
 Before a pilot: camera access and governance agreements; validate detector and speed accuracy by site and environmental conditions; add RBAC/SSO, TLS, rate limiting, observability, artifact retention and encryption, backups, production database, isolation, verified emergency and recovery adapters and authorized routing protocols. The public demo has no automatic enforcement or emergency integration. An external authority must confirm live speed limits and legal requirements for each corridor.
 
 Apache-2.0 · Open-source software; self-hosting compute, camera access and telecom are separate costs.
+
+## 6 · Connected service network (local pilot)
+
+The public dashboard retains its original **synthetic demo**. Its Service network
+tab has fictional hospitals, ambulances, traffic police, OEM/multi-brand garages,
+towing providers and insurers, with simulated response progress. No real service
+is notified. The Real footage lab plays an authorized local file or webcam stream
+privately in the browser; it does not run AI inference or upload that footage.
+
+For actual local integration:
+
+1. Start the Python engine and open its local operator console as described above.
+   Connect using the operator token. Register an authorized camera with a region
+   and corridor. Ingest events using the ATMS endpoint or create a human-reviewed
+   candidate in the Real footage lab. The experimental vision worker supports
+   configured local files, devices and RTSP sources (OpenCV support varies).
+2. In **Service network**, register each participating provider with verified
+   consent, service type, business location, supported brands and operational
+   contact. Registration returns a scoped bearer token once. Share securely.
+   Mark exercise-only providers as training-only; simulation events and
+   operational providers cannot be mixed.
+3. Open the local **Responder portal** (`/provider.html`) using that provider's
+   token. Report availability and poll the provider-specific internal queue.
+   Availability older than 15 minutes is stale, not a confirmed resource.
+4. Verify the incident; select the desired provider and approve an internal
+   request. Hospital and ambulance suitability must be confirmed independently.
+   ARIA ranks registry entries by straight-line distance, brand compatibility
+   and fresh reported availability; no road-route ETA or hospital capacity is inferred.
+5. The responder reports acknowledgment, en route, arrival and completion (or
+   decline). Optional coordinates accompany a status update; they are
+   provider-reported, not GPS telemetry. The operator sees these updates on the
+   next poll. It remains an internal coordination record, not an official dispatch.
+
+| Endpoint | Authorized caller | Purpose |
+|---|---|---|
+| POST /api/camera-heartbeat | Operator/integration | Report camera connectivity |
+| POST /api/providers | Operator | Register provider and issue its scoped token |
+| POST /api/jobs | Operator | Queue a verified case to a registered provider |
+| POST /api/jobs/:id/cancel | Operator | Cancel internal request |
+| GET /api/provider/jobs | Provider | Poll own assigned requests |
+| POST /api/provider/heartbeat | Provider | Report availability |
+| POST /api/provider/jobs/:id/status | Provider | Report workflow status and optional position |
+
+Operational provider records and requests persist in SQLite. Public demo records
+remain in browser storage. There is no built-in global hospital/garage database:
+actual providers must enroll, or an authorized regional directory adapter must be
+integrated. The current portal is loopback-only; cross-organization access needs
+a securely deployed API, individual identities, TLS, revocation, network access
+controls, audit retention and partner agreements. Vercel hosts only the static
+demo, not the Python operational engine. No police, EMS, hospital, OEM, policy or
+insurance authority is currently connected. Do not use this prototype as the
+sole emergency response mechanism. In an actual emergency, use the established
+local emergency-response channels.

@@ -1,0 +1,16 @@
+// Geographic matching and simulated response network. No real identities or dispatch.
+export const kinds={hospital:'Hospital',ambulance:'Ambulance',police:'Traffic police',garage:'Brand service garage',tow:'Towing & recovery',insurer:'Insurer'};
+export const steps={requested:['acknowledged','declined','cancelled'],acknowledged:['en_route','declined','cancelled'],en_route:['arrived','cancelled'],arrived:['completed','cancelled'],completed:[],declined:[],cancelled:[]};
+export const statusLabel=s=>String(s||'unknown').replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
+export function distanceKm(a,b){if(![a.lat,a.lon,b.lat,b.lon].every(Number.isFinite))return Infinity;const R=Math.PI/180,dlat=(b.lat-a.lat)*R,dlon=(b.lon-a.lon)*R;const q=Math.sin(dlat/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin(dlon/2)**2;return 6371.0088*2*Math.asin(Math.min(1,Math.sqrt(Math.max(0,q))))}
+export function freshAvailable(p,t=Date.now()){return p.availability==='available'&&t-p.updatedAt>=0&&t-p.updatedAt<=900000}
+export function matchProviders(providers,incident,radius=50,t=Date.now()){
+ const brand=(incident.vehicleBrand||'').trim().toLowerCase();
+ return providers.filter(p=>p.region===incident.region&&(p.source==='simulation')===(incident.source==='simulation')).map(p=>({...p,distanceKm:distanceKm(p,incident),freshAvailable:freshAvailable(p,t),brandMatch:p.kind!=='garage'||!brand||(p.brands||[]).some(b=>['all brands',brand].includes(b.toLowerCase()))})).filter(p=>p.distanceKm<=radius).sort((a,b)=>Number(b.brandMatch)-Number(a.brandMatch)||Number(b.freshAvailable)-Number(a.freshAvailable)||a.distanceKm-b.distanceKm);
+}
+export function demoProviders(region){const t=Date.now(), rows=[
+ ['hospital','Demo Trauma Centre A',.018,.021,[],'available'],['hospital','Demo Community Hospital B',-.045,.014,[],'unknown'],['ambulance','Demo EMS Unit 01',.012,-.017,[],'available'],['ambulance','Demo EMS Unit 02',-.034,.026,[],'busy'],['police','Demo Traffic Control Unit',.009,.014,[],'available'],['garage','Demo Multi-brand Service Centre',.021,.031,['All brands'],'available'],['garage','Demo Tata Service Network',.045,-.022,['Tata'],'unknown'],['garage','Demo Hyundai Service Network',-.019,.049,['Hyundai'],'available'],['tow','Demo Flatbed Recovery 01',.026,-.01,[],'available'],['insurer','Demo Claims Desk',.004,-.008,[],'available']];
+ return rows.map(([kind,name,dlat,dlon,brands,availability],i)=>({id:region.id+'-PRV-'+(i+1),name,kind,region:region.id,lat:Math.max(-90,Math.min(90,region.lat+dlat)),lon:((region.lon+dlon+540)%360)-180,brands,availability,updatedAt:t,source:'simulation',authorized:true,contact:'Fictional provider'}));
+}
+export function demoJob(incident,p,t=Date.now()){if(incident.status!=='confirmed')throw Error('Verify the incident first');return{id:'DEMO-JOB-'+t.toString(36)+'-'+Math.random().toString(36).slice(2,5),incidentId:incident.id,providerId:p.id,providerName:p.name,kind:p.kind,status:'requested',source:'simulation',created:t,updatedAt:t,timeline:[{at:t,text:'Simulated request queued; no external alert',actor:'Demo operator'}]}}
+export function demoAdvance(j,status,t=Date.now()){if(!(steps[j.status]||[]).includes(status))throw Error('Invalid status transition');return {...j,status,updatedAt:t,timeline:[...j.timeline,{at:t,text:statusLabel(status),actor:'Simulated responder'}]}}

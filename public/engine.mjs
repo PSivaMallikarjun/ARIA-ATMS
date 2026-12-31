@@ -17,8 +17,8 @@ export const isOver=(kmh,limit,tolerance=0)=>Number.isFinite(kmh)&&kmh>limit+tol
 export const averageSpeed=values=>values.length?Math.round(values.reduce((a,b)=>a+b,0)/values.length):0;
 export const makeCamera=(r,c,i)=>({id:`${r.id.toUpperCase()}-CAM-${String(i+1).padStart(2,'0')}`,region:r.id,corridor:c,label:['Eastbound · KM 24','Westbound · KM 31','Junction · KM 38','Toll approach · KM 42'][i],lat:r.lat+i*.012,lon:r.lon+i*.018,limit:r.limit,source:'simulation',online:true});
 export const workflowNames=['Operator verification','Emergency coordination','Traffic police coordination','Vehicle recovery','Insurance claim draft'];
-export function createEvent({camera,type='Suspected collision',severity='critical',kmh=null,source='simulation',time=Date.now()}) {
- return {id:'INC-'+time.toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,5).toUpperCase(),cameraId:camera.id,region:camera.region,corridor:camera.corridor,location:camera.label,type,severity,kmh,source,status:'pending',created:time,steps:[],timeline:[{at:time,text:'Candidate event recorded',actor:source==='simulation'?'Traffic simulation':'ATMS connector'}]};
+export function createEvent({camera,type='Suspected collision',severity='critical',kmh=null,source='simulation',vehicleBrand='',time=Date.now()}) {
+ return {id:'INC-'+time.toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,5).toUpperCase(),cameraId:camera.id,region:camera.region,corridor:camera.corridor,location:camera.label,lat:camera.lat,lon:camera.lon,locationSource:'simulated camera reference',vehicleBrand,type,severity,kmh,source,status:'pending',created:time,steps:[],timeline:[{at:time,text:'Candidate event recorded',actor:source==='simulation'?'Traffic simulation':'ATMS connector'}]};
 }
 export function transition(event,action,at=Date.now()){
  const e=structuredClone(event);const log=(text)=>e.timeline.push({at,text,actor:'Operator'});
@@ -30,7 +30,7 @@ export function transition(event,action,at=Date.now()){
  else throw Error('Action is not permitted in current state');
  return e;
 }
-export function initialState(){return {region:'in-ts',corridor:regions[0].corridors[0],units:'auto',customRegions:[],limits:{},events:[],readings:[],audit:[],count:0,paused:false};}
+export function initialState(){return {region:'in-ts',corridor:regions[0].corridors[0],units:'auto',customRegions:[],limits:{},events:[],readings:[],audit:[],providers:[],jobs:[],count:0,paused:false};}
 export function recordReading(state,camera,kmh,time=Date.now()){
  const reading={cameraId:camera.id,region:camera.region,corridor:camera.corridor,at:time,kmh:Math.round(kmh),limit:camera.limit,over:isOver(kmh,camera.limit),source:'simulation'};
  state.count++;state.readings=[reading,...state.readings].slice(0,1500);return reading;
