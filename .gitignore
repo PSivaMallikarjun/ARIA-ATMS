@@ -1,0 +1,11 @@
+dist/
+node_modules/
+__pycache__/
+*.pyc
+.env
+*.sqlite*
+*.mp4
+*.onnx
+.venv/
+frames/
+camera.local.json

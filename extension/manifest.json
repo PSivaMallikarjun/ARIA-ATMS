@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"ARIA ATMS Operator","version":"1.0.0","description":"Open your local ARIA traffic intelligence console. No page scraping or permissions.","action":{"default_popup":"popup.html"}}

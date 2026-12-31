@@ -1,0 +1,22 @@
+{
+  "id": "DEMO-AUTHORIZED-001",
+  "region": "in-ts",
+  "corridor": "NH-65 · Hyderabad–Vijayawada",
+  "label": "Operator surveyed camera",
+  "lat": 17.38,
+  "lon": 78.49,
+  "limit": 100,
+  "authorized": false,
+  "calibrated": false,
+  "source": "REPLACE_WITH_AUTHORIZED_VIDEO_OR_RTSP",
+  "recorded_file": true,
+  "allow_local_preview": false,
+  "model": "REPLACE_WITH_COMPATIBLE_SSD_MODEL",
+  "model_config": "",
+  "vehicle_class_ids": [ "REPLACE_WITH_MODEL_CLASS_IDS" ],
+  "input_size": [300, 300],
+  "calibration_resolution": [1920, 1080],
+  "image_points": [[0,0],[1,0],[1,1],[0,1]],
+  "road_points_m": [[0,0],[1,0],[1,1],[0,1]],
+  "confidence_threshold": 0.65
+}
